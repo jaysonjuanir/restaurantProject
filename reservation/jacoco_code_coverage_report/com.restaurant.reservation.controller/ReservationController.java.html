@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReservationController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">reservation</a> &gt; <a href="index.source.html" class="el_package">com.restaurant.reservation.controller</a> &gt; <span class="el_source">ReservationController.java</span></div><h1>ReservationController.java</h1><pre class="source lang-java linenums">package com.restaurant.reservation.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.restaurant.reservation.request.ReservationRequest;
+import com.restaurant.reservation.request.ReservationUpdateRequest;
+import com.restaurant.reservation.response.ReservationResponse;
+import com.restaurant.reservation.service.ReservationService;
+
+@RestController
+<span class="fc" id="L20">public class ReservationController {</span>
+
+	@Autowired
+	ReservationService reservationService;
+
+	@PostMapping(path = &quot;/reservation/createReservation&quot;, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody Object createReservation(
+			@RequestBody(required = false) ReservationRequest reservationRequest) {
+<span class="nc" id="L28">		System.out.println(&quot;Create Reservation for Customer &quot; + reservationRequest.getName());</span>
+
+<span class="nc" id="L30">		ReservationResponse response = reservationService.createReservation(reservationRequest);</span>
+<span class="nc" id="L31">		return ResponseEntity.status(response.getStatus()).body(response);</span>
+	}
+
+	@PatchMapping(path = &quot;/reservation/cancelReservation/{id}&quot;)
+	public @ResponseBody Object cancelReservation(@PathVariable(required = false) String id) {
+<span class="nc" id="L36">		System.out.println(&quot;Cancelling Reservation for Reservation ID: &quot; + id);</span>
+<span class="nc" id="L37">		ReservationResponse response = reservationService.cancelReservation(id);</span>
+<span class="nc" id="L38">		return ResponseEntity.status(response.getStatus()).body(response);</span>
+	}
+
+	@GetMapping(path = &quot;/reservation/viewReservations/&quot;)
+	public @ResponseBody Object viewReservations() {
+<span class="nc" id="L43">		System.out.println(&quot;Getting the list of all reservations&quot;);</span>
+<span class="nc" id="L44">		ReservationResponse response = reservationService.viewReservations();</span>
+<span class="nc" id="L45">		return ResponseEntity.status(response.getStatus()).body(response);</span>
+	}
+
+	@GetMapping(path = &quot;/reservation/viewReservation/{id}&quot;)
+	public @ResponseBody Object viewReservations(@PathVariable(required = false) String id) {
+<span class="nc" id="L50">		System.out.println(&quot;Getting the list of the specific reservation ID: &quot; + id);</span>
+<span class="nc" id="L51">		ReservationResponse response = reservationService.viewReservation(id);</span>
+<span class="nc" id="L52">		return ResponseEntity.status(response.getStatus()).body(response);</span>
+	}
+
+	@PatchMapping(path = &quot;/reservation/updateReservation/{id}&quot;)
+	public @ResponseBody Object updateReservation(@PathVariable(required = false) String id,
+			@RequestBody(required = false) ReservationUpdateRequest reservationUpdateRequest) {
+<span class="nc" id="L58">		System.out.println(&quot;Updating the Reservation for Reservation ID: &quot; + id);</span>
+<span class="nc" id="L59">		ReservationResponse response = reservationService.updateReservation(id, reservationUpdateRequest);</span>
+<span class="nc" id="L60">		return ResponseEntity.status(response.getStatus()).body(response);</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NotificationClientHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">reservation</a> &gt; <a href="index.source.html" class="el_package">com.restaurant.reservation.helper</a> &gt; <span class="el_source">NotificationClientHelper.java</span></div><h1>NotificationClientHelper.java</h1><pre class="source lang-java linenums">package com.restaurant.reservation.helper;
+
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.restaurant.reservation.request.NotificationRequest;
+import com.restaurant.reservation.response.NotificationResponse;
+
+@Component
+<span class="fc" id="L18">public class NotificationClientHelper {</span>
+
+	public NotificationResponse sendNotification(NotificationRequest notificationRequest) throws Exception {
+<span class="fc" id="L21">		CloseableHttpClient httpClient = HttpClients.createDefault();</span>
+<span class="fc" id="L22">		NotificationResponse notificationResponse = new NotificationResponse();</span>
+		try {
+
+<span class="fc" id="L25">			ObjectMapper mapper = new ObjectMapper();</span>
+<span class="fc" id="L26">	        String notificationBody = mapper.writeValueAsString(notificationRequest);</span>
+
+<span class="fc" id="L28">			URL u = new URL(notificationRequest.getUrl());</span>
+<span class="fc" id="L29">			HttpURLConnection conn = (HttpURLConnection) u.openConnection();</span>
+<span class="fc" id="L30">			conn.setRequestMethod(&quot;POST&quot;);</span>
+<span class="fc" id="L31">			conn.setRequestProperty(&quot;Accept&quot;, &quot;application/json&quot;);</span>
+<span class="fc" id="L32">			conn.setRequestProperty(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="fc" id="L33">			conn.setDoOutput(true);</span>
+			
+			
+			//=====================
+<span class="fc" id="L37">			try (DataOutputStream os = new DataOutputStream(conn.getOutputStream())) { </span>
+<span class="fc" id="L38">                os.writeBytes(notificationBody);</span>
+<span class="fc" id="L39">                os.flush();</span>
+            }
+			
+<span class="fc" id="L42">			int responseCode = conn.getResponseCode();</span>
+
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            if (responseCode == HttpURLConnection.HTTP_OK) {</span>
+<span class="fc" id="L45">                StringBuilder response = new StringBuilder();</span>
+
+                try (
+<span class="fc" id="L48">                    BufferedReader reader = new BufferedReader( new InputStreamReader( conn.getInputStream()))) {</span>
+                    String line;
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                    while ((line = reader.readLine()) != null) {</span>
+<span class="fc" id="L51">                        response.append(line); // Adds every line to response till the end of file.</span>
+                    }
+                }
+<span class="fc" id="L54">                System.out.println(&quot;Response: &quot; + response.toString());</span>
+<span class="fc" id="L55">                notificationResponse = new ObjectMapper().readValue(response.toString(), NotificationResponse.class);</span>
+<span class="fc" id="L56">            }</span>
+            else {
+<span class="fc" id="L58">                System.out.println(&quot;Error: HTTP Response code - &quot; + responseCode);</span>
+            }
+<span class="fc" id="L60">            conn.disconnect();</span>
+			
+<span class="fc" id="L62">			return notificationResponse;</span>
+<span class="nc" id="L63">		} catch (Exception e) {</span>
+<span class="nc" id="L64">			throw e;</span>
+		} finally {
+<span class="fc" id="L66">			httpClient.close();</span>
+		}
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
